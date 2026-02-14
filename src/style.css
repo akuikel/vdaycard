@@ -1,0 +1,422 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg-color: #FFC6C6;
+    --envelope-color: #fff;
+    --card-color: #fff;
+    --primary-red: #ff4d6d;
+    --secondary-red: #c9184a;
+    --accent-pink: #ff8fa3;
+    --text-color: #000;
+}
+
+body {
+    font-family: "Roboto", serif;
+    background-color: var(--bg-color);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Floating Hearts Background (Keeping this from before as a nice touch) */
+.floating-hearts {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.floating-heart {
+    position: absolute;
+    color: rgba(255, 255, 255, 0.6);
+    animation: float 10s infinite ease-in;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(110vh) rotate(0deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(-10vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+.card-wrapper {
+    perspective: 1000px;
+    transform: rotate(-90deg);
+}
+
+.card {
+    width: 180px;
+    height: 280px;
+    background-color: #fff;
+    border: 1px solid;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 250ms, width 0.3s, height 0.3s;
+    box-shadow: inset 5px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Trigger animation on hover OR .open class */
+.envelope:hover .card,
+.envelope.open .card {
+    transform: rotateY(-15deg);
+    transition-delay: 1750ms;
+}
+
+/* Card cover styling */
+.card-cover {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    outline: 1px solid #000;
+    transform-style: preserve-3d;
+    transform-origin: left;
+    transition: transform 500ms 0ms;
+    z-index: 2;
+}
+
+.envelope:hover .card-cover,
+.envelope.open .card-cover {
+    transform: rotateY(-135deg);
+    transition-delay: 2250ms;
+}
+
+.card-side {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background-color: #fff;
+    display: grid;
+    place-items: center;
+}
+
+.card-side-secondary {
+    background-color: #fff;
+    transform: rotateY(180deg);
+    box-shadow: inset -5px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+    position: relative;
+    font-weight: 300;
+    text-align: center;
+    user-select: none;
+}
+
+.card-title span {
+    display: block;
+}
+
+.card-title-secondary {
+    font-size: 16px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.card-title-main {
+    font-family: "Petemoss", serif;
+    font-size: 64px;
+    font-weight: 400;
+}
+
+.card-title-apostrophe {
+    position: absolute;
+    top: 34px;
+    right: 8px;
+    font-size: 8px;
+}
+
+/* Card body styling */
+.card-body {
+    font-family: "Shantell Sans", serif;
+    padding: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    overflow: hidden;
+    /* Prevent text leaks on mobile */
+}
+
+.card-body p {
+    font-size: 10px;
+    font-weight: 300;
+    margin-bottom: 5px;
+}
+
+#main-message {
+    font-weight: 600;
+    color: var(--primary-red);
+    font-size: 12px;
+}
+
+/* Button Group Integration */
+.button-group {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 15px;
+    font-size: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.yes-btn {
+    background-color: var(--primary-red);
+    color: white;
+}
+
+.no-btn {
+    background-color: #ef4444;
+    color: white;
+    position: relative;
+}
+
+/* Envelope styling */
+.envelope {
+    width: 300px;
+    height: 200px;
+    background-color: #fff;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 1px #000;
+    transition: left 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.envelope::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-top: 75px solid transparent;
+    border-right: 150px solid white;
+    border-bottom: 125px solid white;
+    border-left: 150px solid white;
+    z-index: 0;
+    /* Important: Default layer */
+}
+
+/* Animation triggers */
+.envelope:hover .card-wrapper,
+.envelope.open .card-wrapper {
+    animation: show-card 1000ms 600ms forwards;
+}
+
+.envelope:not(:hover):not(.open) .card-wrapper {
+    animation: hide-card 1000ms forwards;
+}
+
+/* Keyframes */
+@keyframes show-card {
+    50% {
+        transform: translateY(-75%) rotate(-90deg);
+        z-index: -1;
+    }
+
+    100% {
+        transform: translateY(0) rotate(0deg);
+        z-index: 10;
+        /* Brings it to the very front */
+    }
+}
+
+@keyframes hide-card {
+    0% {
+        z-index: 10;
+        transform: rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-75%) rotate(-90deg);
+        z-index: -1;
+    }
+
+    100% {
+        transform: translateY(0) rotate(-90deg);
+    }
+}
+
+/* Card lid styling */
+.envelope-lid {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.envelope-lid::before,
+.envelope-lid::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: calc(100% - 31.85px);
+    background-color: #000;
+}
+
+.envelope-lid::before {
+    left: 0;
+    transform: rotate(-63.1deg);
+    transform-origin: top left;
+}
+
+.envelope-lid::after {
+    right: 0;
+    transform: rotate(63.1deg);
+    transform-origin: top right;
+}
+
+.envelope-lid-secondary {
+    background-color: #fff;
+    clip-path: polygon(50% 38%, 0 0, 100% 0);
+    transition: transform 500ms 1000ms;
+    transform-origin: top;
+}
+
+.envelope:hover .envelope-lid-secondary,
+.envelope.open .envelope-lid-secondary {
+    transform: rotateX(180deg);
+    transition-delay: 100ms;
+    animation: open-lid-stacking 500ms forwards;
+}
+
+.envelope:not(:hover):not(.open) .envelope-lid-secondary {
+    animation: close-lid-stacking 1250ms forwards;
+}
+
+@keyframes open-lid-stacking {
+    50% {
+        z-index: 1;
+    }
+
+    100% {
+        z-index: -1;
+    }
+}
+
+@keyframes close-lid-stacking {
+
+    0%,
+    50% {
+        z-index: -2;
+    }
+
+    100% {
+        z-index: 1;
+    }
+}
+
+/* Heart Seal */
+.heart-seal {
+    position: absolute;
+    top: 38%;
+    /* Align with lid point */
+    left: 52%;
+    /* Nudge right as requested */
+    transform: translate(-50%, -50%);
+    width: 36px;
+    height: 32px;
+    background-color: var(--primary-red);
+    /* Simplified heart path for seal */
+    clip-path: path("M12 4.435C10.011-.964 0-.162 0 8.003c0 5.665 12 11.997 12 11.997s12-6.332 12-11.997c0-8.165-10.011-8.967-12-3.568z");
+    z-index: 2;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+.envelope:hover .heart-seal,
+.envelope.open .heart-seal {
+    opacity: 0;
+}
+
+/* Celebration Overlay */
+.celebration {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    animation: confetti-fall 3s linear forwards;
+}
+
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(-10px) rotate(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* Mobile Optimizations */
+@media (max-width: 600px) {
+    .envelope.open {
+        left: 60%;
+        /* Moderated shift */
+    }
+}
+
+@media (max-width: 480px) {
+    .envelope {
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    .envelope.open {
+        left: 65%;
+    }
+}
+
+@media (max-width: 375px) {
+    .envelope {
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+
+    .envelope.open {
+        left: 68%;
+        /* Balanced shift for 375px */
+    }
+}
+
+@media (max-width: 320px) {
+    .envelope {
+        transform: translate(-50%, -50%) scale(0.65);
+    }
+
+    .envelope.open {
+        left: 72%;
+    }
+}
